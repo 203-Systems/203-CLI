@@ -1000,7 +1000,9 @@ const SETTING_ALIASES = Object.freeze({lang: "language", limit: "volume_limit", 
   auto_upload: "screenshot_upload", screenshots_upload: "screenshot_upload", upload: "screenshot_upload", shot_upload: "screenshot_upload",
   webusb: "webusb_landing", landing: "webusb_landing", usb_landing: "webusb_landing", browser_notice: "webusb_landing", notice: "webusb_landing",
   seen: "webusb_seen", usb_seen: "webusb_seen"});
-// A unit a VALUE may carry besides the board's own (80% for the volumes, which the board gives no unit).
+// A unit a VALUE may carry besides the board's own: 80% for the volumes of a board from before CardenzaHAL's 128-level
+// volume table (0-100 by ear, no unit given). A board with the table (levels 0-127, 2026-12-01) takes levels only: there
+// "50%" would be level 50, not half, so it is refused.
 const SETTING_UNITS = Object.freeze({volume: "%", volume_limit: "%"});
 // Names for the values of settings the board describes by a range alone (CardenzaHAL docs/SETTINGS.md), used only while every
 // named value is in the board's range. A board that gives choices of its own is read by those instead.
@@ -1093,7 +1095,7 @@ export function settingValue(entry, text, usage, {fix = null} = {}) {
   const m = /^([+-]?\d{1,10})\s*(%|db)?$/i.exec(typed);
   const n = m ? Number(m[1]) : NaN;
   const unit = m?.[2]?.toLowerCase();
-  const units = [String(entry.unit ?? "").toLowerCase(), SETTING_UNITS[key]].filter(Boolean);
+  const units = [String(entry.unit ?? "").toLowerCase(), entry.max <= 100 ? SETTING_UNITS[key] : ""].filter(Boolean);
   if (!m || (unit && !units.includes(unit))) {
     throw usage(`${key} is a whole number${entry.unit ? ` (in ${entry.unit})` : ""}, not "${typed}"`, {field: "VALUE",
       hint: `${key} on this board: ${settingRange(entry)}; e.g. 203cli board settings set ${key} ${exampleValue(entry)}`});

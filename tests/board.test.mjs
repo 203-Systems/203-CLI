@@ -592,6 +592,9 @@ test("settings: keys and values checked against what the board says of them (its
   assert.equal(settingValue(entry("volume"), "50", usage), 50);
   assert.equal(settingValue(entry("screen_brightness"), "80 %", usage), 80);
   assert.equal(settingValue(entry("volume"), "80%", usage), 80);
+  // A board with CardenzaHAL's 128-level volume (levels 0-127): a level, never a percentage.
+  assert.equal(settingValue({...entry("volume"), max: 127}, "43", usage), 43);
+  assert.throws(() => settingValue({...entry("volume"), max: 127}, "50%", usage), e => e.code === "usage" && e.field === "VALUE" && /not "50%"/.test(e.message));
   assert.equal(settingValue(entry("tilt"), "-6dB", usage), -6);
   assert.equal(settingValue(entry("haptics"), "3", usage), 3);
   assert.throws(() => settingValue(entry("volume"), "150", usage, {fix: near => `203cli board settings set volume ${near}`}), e => e.code === "usage" && e.field === "VALUE" &&

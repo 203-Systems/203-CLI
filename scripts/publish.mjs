@@ -2067,22 +2067,21 @@ export async function publish(ctx, {mode}) {
     pictures: {description_uploaded: textPictures.uploads.length, gallery: gallery ? {added: gallery.add.length, moved: gallery.move.length,
       captioned: gallery.caption.length, removed: gallery.remove.length, ordered: gallery.order} : null},
     simulator, urls: {firmware: firmwareUrl(ctx, fwCode), version: versionUrl(ctx, version.code), ...(simulator.play_url ? {play: simulator.play_url} : {})},
-    install: `In the Launcher: Code ${fwCode} installs the newest ${channel}; ${version.code} installs exactly ${label}`,
+    install: `Install from the firmware's page, ${firmwareUrl(ctx, fwCode)}: every way it installs is there. In the 203 Launcher's Store its name finds it, as do its codes ${fwCode} (the newest ${channel}) and ${version.code} (exactly ${label})`,
     warnings: r.warnings.map(clean), notes: ctx.notes, checklist: list,
     next: trusted ? [ctx.run(["versions", "show", version.code])] : [ctx.run(["firmware", "checklist", fwCode]), ctx.run(["devices", "list"])]};
   const head = status === "already_published" ? `${fresh.name} ${label} was already published with these BINs: ${simUploaded ? "its simulator version was uploaded (it had none, or another build)" : "nothing to do"}.`
     : status === "published" ? `Published ${fresh.name} ${label} on ${channel}.` : `${fresh.name} ${label} is being checked (${version.status}); it is published when the checks pass.`;
   const lines = [head,
     ...(fork ? [`  Fork of        ${fork.from.name} (${fork.from.code})${fork.version ? " " + fork.version : ""}${fork.made ? ": made now, recorded in 203.json" : ""}`] : []),
-    `  Firmware code  ${fwCode}   (the Launcher installs the newest ${channel} version with it)`,
-    `  Version code   ${version.code}   (exactly this version)`,
-    `  Page           ${firmwareUrl(ctx, fwCode)}`,
-    `  Version page   ${versionUrl(ctx, version.code)}`];
+    `  Page           ${firmwareUrl(ctx, fwCode)}   (every way to install it is there)`,
+    `  Version page   ${versionUrl(ctx, version.code)}`,
+    ...(kind !== "launcher" ? ["  " + simLine(ctx, simulator, version.code)] : []),
+    `  Codes          ${fwCode} (the firmware), ${version.code} (this version)`];
   for (const t of version.targets ?? []) {
     const d = t.diagnosis;
     lines.push(`  BIN ${t.target.padEnd(10)} ${size(t.size ?? 0)}${d ? `, ${d.project_name ?? "?"} ${d.app_version ?? ""}, ${d.hal ? halName(d.hal) : "no CardenzaHAL"}, ${d.fits_launcher ? "fits the Launcher" : "does NOT fit the Launcher"}` : ""}`);
   }
-  if (kind !== "launcher") lines.push("  " + simLine(ctx, simulator, version.code));
   if (archive) lines.push(`  Source         ${archive.inspected.entries} files of ${archive.commit.slice(0, 12)}${sourceUploaded ? " attached" : " (already there)"}`);
   // Why there is none (a build that could not be made): with the simulator line, not with the page's advice.
   for (const w of r.warnings.filter(w => w.code.startsWith("sim_"))) lines.push(`    ! ${w.message}${w.hint ? "\n      " + w.hint : ""}`);

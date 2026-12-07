@@ -216,8 +216,9 @@ emulator) and answers:
  "urls":{"firmware":"…/K7M2QX","version":"…/V3X9PA","play":"…/play/V3X9PA"},"checklist":[…],"next":[…]}
 ```
 
-Tell the user the firmware code (the Launcher installs it), the version code, the page URL and, when
-`simulator.status` is `boots`, the Play link.
+Tell the user the firmware's page URL (every way to install it is there: the Launcher's Store, USB from the
+page, a send to their device) and, when `simulator.status` is `boots`, the Play link; the codes only as its
+identifiers.
 
 - In a project with `203.json` (the usual case) `publish --dry-run --json` alone is the whole command: the firmware
   (`code`), the BINs (`publish.bins`), the version (`version.txt`), the notes (CHANGELOG.md's `## <version>`), the

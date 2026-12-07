@@ -358,9 +358,9 @@ Other words are refused with the right one: release/production → stable, night
 
   versions: {title: "Version labels and codes", text: `
 A label is 1-32 of 0-9 A-Z a-z . _ + - (1.4.0, 1.4.0-rc1, dev.20261114.3); unique per firmware. A leading
-v is dropped (v1.4.0 → 1.4.0). Every version gets its own 6-character code (the firmware's code installs the
-newest on a channel; a version code installs that exact version). Codes use 23456789 and A-Z without I and O,
-any case. Publishing the same label again: done if it is the same BIN, refused if it is another.`},
+v is dropped (v1.4.0 → 1.4.0). The firmware and each version have a 6-character code, their identifier (its
+page is /CODE; typed in the Launcher's Store search, the firmware's code finds the newest on a channel, a version
+code that exact version). Codes use 23456789 and A-Z without I and O, any case. Publishing the same label again: done if it is the same BIN, refused if it is another.`},
 
   checks: {title: "When the checks send a version back (exit 5)", text: `
 1. {P} versions check VCODE --json    → check.steps (which step failed on which device) and check.log
